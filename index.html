@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blend In</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blend In">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.png">
+<style>
+:root{--bg:#14213d;--panel:#1f2f52;--text:#fdf6e3;--muted:#aab4cc;--accent:#ff7a59;--line:#34466e}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input[type=text]{-webkit-user-select:text;user-select:text}
+main{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:14px}
+h1{font-size:30px;letter-spacing:-.5px}h1 span{color:var(--accent)}
+h2{font-size:28px;text-align:center;line-height:1.2}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.panel{background:var(--panel);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.label{font-weight:700;font-size:17px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:12px;background:var(--line);font-size:24px}
+.stepper button:disabled{opacity:.3}
+.stepper b{min-width:34px;text-align:center;font-size:22px}
+.switch{width:58px;height:34px;border-radius:17px;background:var(--line);position:relative}
+.switch::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.switch[aria-checked=true]{background:var(--accent)}.switch[aria-checked=true]::after{left:27px}
+.link{background:none;color:var(--muted);text-decoration:underline;padding:10px;font-size:15px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:9px 13px;border-radius:999px;background:transparent;border:2px solid var(--line);font-size:15px}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.big{width:100%;min-height:60px;border-radius:18px;background:var(--accent);color:#1b0d08;font-weight:800;font-size:19px;margin-top:10px}
+.big.alt{background:var(--panel);color:var(--text)}
+.card{flex:1;min-height:380px;max-height:540px;border-radius:26px;color:#14213d;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:24px;touch-action:none;cursor:pointer}
+.card .name{font-size:38px;font-weight:900;margin-bottom:28px;overflow-wrap:anywhere}
+.card .secret{background:#fff;border-radius:18px;padding:22px 16px;width:100%;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.card .word{font-size:34px;font-weight:900;overflow-wrap:anywhere}
+.card .hint{font-size:19px;margin-top:10px;color:#4a5573}
+.card .cue{font-weight:800;font-size:18px;margin-top:28px}
+.spacer{flex:1}.foot{min-height:78px}
+.center{text-align:center;color:var(--muted);margin-top:12px}
+.hl{color:var(--accent)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* ===== WORD BANK: "word:hint" separated by | ===== */
+const BANK = {
+"Food & Drink":"Pizza:slice|Sushi:roll|Pancake:flip|Chocolate:bar|Popcorn:kernel|Spaghetti:twirl|Burger:stack|Ice cream:scoop|Banana:peel|Toast:crumbs|Soup:bowl|Cheese:mould|Honey:sticky|Coffee:bean|Lemonade:stand|Curry:spice|Donut:hole|Taco:shell|Watermelon:seeds|Porridge:oats|Crisps:crunch|Yoghurt:culture|Sausage:link|Waffle:grid|Pineapple:crown|Gravy:pour|Marshmallow:toast|Cereal:morning|Lasagne:layers|Chewing gum:bubble|Milkshake:straw|Avocado:stone|Garlic:breath|Onion:tears|Birthday cake:candles",
+"Animals":"Elephant:memory|Giraffe:tall|Penguin:waddle|Kangaroo:pouch|Dolphin:clever|Shark:fin|Owl:night|Snail:trail|Frog:leap|Bat:echo|Camel:desert|Zebra:pattern|Panda:bamboo|Octopus:ink|Hedgehog:spikes|Parrot:repeat|Crocodile:snap|Bee:hive|Spider:web|Sloth:slow|Flamingo:balance|Squirrel:stash|Peacock:display|Wolf:pack|Tortoise:shell|Lion:pride|Swan:graceful|Fox:cunning|Cow:graze|Sheep:flock|Horse:saddle|Jellyfish:sting|Chameleon:blend|Beaver:dam|Rabbit:burrow",
+"Places":"Beach:tide|Library:quiet|Airport:departure|Hospital:ward|Cinema:screen|Museum:exhibit|Zoo:enclosure|Farm:harvest|Castle:moat|Supermarket:aisle|Church:pews|Prison:cell|Bank:vault|Bakery:dough|Gym:reps|Hotel:reception|Desert:dunes|Jungle:vines|Volcano:eruption|Island:surrounded|Lighthouse:beam|Cave:echo|Stadium:crowd|Aquarium:glass|Circus:tent|Pharmacy:prescription|Playground:swings|Restaurant:menu|Campsite:pitch|Train station:platform|Funfair:tickets|Graveyard:stone|Swimming pool:lanes|Space station:orbit|Petrol station:pump",
+"Around the House":"Toothbrush:bristles|Pillow:feathers|Mirror:reflect|Fridge:magnets|Kettle:boil|Sofa:cushions|Lamp:shade|Clock:hands|Curtains:draw|Vacuum cleaner:suction|Washing machine:spin|Iron:crease|Candle:wick|Key:teeth|Scissors:pair|Umbrella:fold|Towel:dry|Remote control:buttons|Doorbell:visitor|Bin:collection|Stairs:steps|Chimney:smoke|Microwave:beep|Frying pan:handle|Sponge:absorb|Alarm clock:snooze|Bathtub:soak|Carpet:fibres|Ladder:rungs|Hammer:swing|Toaster:pop|Blanket:cosy|Fork:prongs|Soap:lather|Radiator:warmth",
+"Clothing":"Jacket:layer|Scarf:wrap|Sock:pair|Belt:buckle|Tie:knot|Glove:fingers|Helmet:protect|Sunglasses:shade|Hoodie:pocket|Jeans:denim|Pyjamas:bedtime|Wellies:puddle|Sandals:straps|Watch:wrist|Ring:circle|Necklace:chain|Wedding dress:aisle|Suit:formal|Apron:spills|Cap:peak|Slippers:indoors|Swimsuit:splash|Boots:laces|Shorts:knees|Crown:royal|Backpack:straps|Raincoat:drip|Earrings:lobes|Uniform:matching|Mask:disguise",
+"Sport & Games":"Football:pitch|Hurling:ash|Rugby:scrum|Tennis:serve|Golf:club|Boxing:ring|Basketball:hoop|Swimming:stroke|Skiing:slope|Surfing:wave|Chess:strategy|Darts:board|Snooker:cue|Bowling:pins|Cycling:gears|Marathon:endurance|Archery:target|Fencing:blade|Gymnastics:flexible|Karate:belt|Horse racing:odds|Camogie:clash|Volleyball:net|Badminton:shuttle|Ice skating:blades|Rowing:oars|Fishing:patience|Hide and seek:counting|Cricket:wicket|Table tennis:paddle|Sailing:wind|Climbing:grip|Skateboarding:tricks|Poker:bluff|Jigsaw:pieces",
+"Jobs":"Firefighter:hose|Dentist:drill|Chef:kitchen|Pilot:cockpit|Teacher:homework|Farmer:field|Nurse:shift|Judge:verdict|Plumber:leak|Electrician:wires|Vet:paws|Barber:trim|Astronaut:launch|Detective:clues|Postman:delivery|Lifeguard:whistle|Magician:illusion|Photographer:focus|Builder:scaffold|Butcher:cleaver|Florist:bouquet|Mechanic:garage|Librarian:shelves|Waiter:tray|Actor:rehearsal|Journalist:headline|Architect:blueprint|Bus driver:route|Tailor:measure|Beekeeper:smoke|DJ:mixing|Accountant:figures|Referee:whistle|Politician:campaign|Scientist:experiment",
+"Transport":"Bicycle:pedals|Helicopter:blades|Submarine:periscope|Tractor:mud|Ambulance:siren|Taxi:meter|Canoe:paddle|Train:tracks|Aeroplane:wings|Hot air balloon:basket|Motorbike:throttle|Ferry:crossing|Skateboard:deck|Lorry:cargo|Rocket:countdown|Sleigh:snow|Tram:city|Scooter:kick|Yacht:luxury|Bus:stops|Fire engine:ladder|Jet ski:spray|Limousine:stretched|Caravan:towing|Cable car:mountain|Parachute:drop|Unicycle:balance|Tank:armour|Horse and cart:wheels|Ice cream van:jingle",
+"Nature & Weather":"Rainbow:arc|Thunder:rumble|Snowman:carrot|Waterfall:cliff|Tornado:twist|Mountain:summit|River:current|Forest:canopy|Moon:phases|Sun:rise|Star:twinkle|Cloud:fluffy|Fog:visibility|Frost:windscreen|Earthquake:tremor|Cactus:prickly|Mushroom:fungus|Seaweed:slimy|Glacier:slow|Lightning:strike|Shamrock:three|Daffodil:spring|Oak tree:acorn|Pebble:smooth|Puddle:splash|Iceberg:hidden|Sunset:evening|Bog:turf|Comet:tail|Nettle:sting",
+"School":"Calculator:digits|Ruler:straight|Exam:silence|Locker:combination|Timetable:periods|Detention:after|Homework:deadline|Whiteboard:marker|Schoolbag:heavy|Principal:office|Lunch break:bell|Uniform inspection:rules|Highlighter:bright|Compass:circle|Protractor:angle|Dictionary:define|School tour:permission|Science lab:goggles|Assembly:hall|Report card:grades|Substitute teacher:cover|Stapler:pages|Eraser:mistake|Glue stick:twist|Globe:spin|Mock exam:practice|Canteen:queue|Copybook:margin|Projector:slides|Sports day:sack",
+"Music & Fun":"Guitar:strings|Piano:keys|Drums:sticks|Violin:bow|Harp:pluck|Trumpet:brass|Flute:breath|Bodhrán:beat|Accordion:squeeze|Microphone:stand|Headphones:ears|Concert:encore|Karaoke:lyrics|Festival:wristband|Fireworks:bang|Birthday party:balloons|Christmas tree:baubles|Halloween:costume|Wedding:vows|Disco:lights|Puppet:strings|Magic trick:sleeve|Comic book:panels|Board game:dice|Kite:string|Trampoline:bounce|Treasure map:cross|Campfire:stories|Sleepover:midnight|Easter egg:hunt",
+"Tech":"Smartphone:swipe|Laptop:hinge|Wi-Fi:password|Keyboard:typing|Camera:flash|Charger:cable|Robot:programmed|Drone:hover|Satellite:signal|Printer:jam|Password:secret|Emoji:expression|Video game:levels|Smartwatch:steps|Bluetooth:pairing|App:icon|Website:link|Email:inbox|Selfie:angle|Battery:percentage|Speaker:volume|Search engine:results|USB stick:storage|Television:channels|Router:blinking|Virtual reality:headset|Podcast:episode|QR code:scan|Sat nav:directions|Electric car:plug",
+"Ireland":"Leprechaun:gold|Guinness:pint|Cliffs of Moher:edge|Croke Park:final|Trad session:fiddle|Gaeltacht:summer|St Patrick's Day:parade|Tayto:flavour|Claddagh ring:heart|Book of Kells:manuscript|Spire:needle|Barmbrack:ring|Blarney Stone:kiss|Giant's Causeway:hexagons|Leaving Cert:points|Irish dancing:feis|Luas:tracks|Phoenix Park:deer|Full Irish:fry|Soda bread:cross|Red lemonade:mixer|Puck Fair:goat|Ha'penny Bridge:toll|Aran jumper:stitches|Skellig Michael:monks"
+};
+
+/* ===== SETTINGS ===== */
+const MIN_P = 3, MAX_P = 20;
+const COLOURS = ["#ffb4a2","#a8dadc","#ffd166","#cdb4db","#b7e4c7","#90caf9"];
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const S = Object.assign({players:4, imposters:1, hints:false, names:[], cats:Object.keys(BANK)}, load("blendin.settings", {}));
+S.players = Math.min(MAX_P, Math.max(MIN_P, S.players|0));
+S.cats = S.cats.filter(c => c in BANK);
+if (!S.cats.length) S.cats = Object.keys(BANK);
+let used = load("blendin.used", []);
+let G = null;          // current game
+let showNames = S.names.some(Boolean);
+
+const app = document.getElementById("app");
+const maxImposters = n => Math.floor((n - 1) / 2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf = i => (S.names[i] || "").trim() || "Player " + (i + 1);
+function rand(n) {                       // unbiased 0..n-1
+  const a = new Uint32Array(1), lim = 4294967296 - (4294967296 % n);
+  do crypto.getRandomValues(a); while (a[0] >= lim);
+  return a[0] % n;
+}
+function on(id, fn) { document.getElementById(id).onclick = fn; }
+
+/* ===== SETUP SCREEN ===== */
+function setup() {
+  G = null;
+  S.imposters = Math.min(Math.max(1, S.imposters), maxImposters(S.players));
+  save("blendin.settings", S);
+  const stepper = (id, val, lo, hi) => `<div class="stepper">
+    <button id="${id}-" aria-label="Fewer ${id}" ${val<=lo?"disabled":""}>−</button><b>${val}</b>
+    <button id="${id}+" aria-label="More ${id}" ${val>=hi?"disabled":""}>+</button></div>`;
+  const allOn = S.cats.length === Object.keys(BANK).length;
+  app.innerHTML = `
+  <header><h1>Blend <span>In</span></h1></header>
+  <section class="panel">
+    <div class="row"><span class="label">Players</span>${stepper("players", S.players, MIN_P, MAX_P)}</div>
+    <div class="row" style="margin-top:8px"><span class="label">Imposters</span>${stepper("imposters", S.imposters, 1, maxImposters(S.players))}</div>
+    <div class="row" style="margin-top:8px"><span class="label">Imposter hints</span>
+      <button class="switch" id="hints" role="switch" aria-label="Imposter hints" aria-checked="${S.hints}"></button></div>
+  </section>
+  <section class="panel">
+    <div class="row"><span class="label">Names (optional)</span><button class="link" id="toggleNames">${showNames?"Hide":"Edit"}</button></div>
+    ${showNames ? `<div class="names">${Array.from({length:S.players},(_,i)=>
+      `<input type="text" maxlength="16" data-i="${i}" placeholder="Player ${i+1}" value="${esc(S.names[i]||"")}" autocomplete="off">`).join("")}</div>` : ""}
+  </section>
+  <section class="panel">
+    <div class="row"><span class="label">Categories</span><button class="link" id="all">${allOn?"Clear all":"Select all"}</button></div>
+    <div class="chips">${Object.keys(BANK).map(c=>
+      `<button class="chip" data-c="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
+  </section>
+  <button class="big" id="deal" ${S.cats.length?"":"disabled style='opacity:.4'"}>${S.cats.length?"Deal the cards":"Pick a category"}</button>`;
+
+  const redraw = () => { const y = scrollY; setup(); scrollTo(0, y); };
+  on("players-", () => { S.players--; redraw(); });
+  on("players+", () => { S.players++; redraw(); });
+  on("imposters-", () => { S.imposters--; redraw(); });
+  on("imposters+", () => { S.imposters++; redraw(); });
+  on("hints", () => { S.hints = !S.hints; redraw(); });
+  on("toggleNames", () => { showNames = !showNames; redraw(); });
+  on("all", () => { S.cats = allOn ? [] : Object.keys(BANK); redraw(); });
+  app.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const c = b.dataset.c;
+    S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c];
+    redraw();
+  });
+  app.querySelectorAll("input").forEach(inp => inp.oninput = () => {
+    S.names[+inp.dataset.i] = inp.value; save("blendin.settings", S);
+  });
+  on("deal", deal);
+}
+
+/* ===== GAME ===== */
+function pickWord() {
+  const pool = S.cats.flatMap(c => BANK[c].split("|").map(p => {
+    const [word, hint] = p.split(":"); return {word, hint, cat:c};
+  }));
+  let fresh = pool.filter(p => !used.includes(p.word));
+  if (!fresh.length) {                  // all used: recycle these categories
+    const words = new Set(pool.map(p => p.word));
+    used = used.filter(w => !words.has(w));
+    fresh = pool;
+  }
+  const pick = fresh[rand(fresh.length)];
+  used.push(pick.word); save("blendin.used", used);
+  return pick;
+}
+function deal() {
+  if (!S.cats.length) return;
+  const seats = [...Array(S.players).keys()];
+  const imposters = new Set();
+  while (imposters.size < S.imposters) imposters.add(seats.splice(rand(seats.length), 1)[0]);
+  G = {...pickWord(), imposters, turn:0, starter:rand(S.players)};
+  card();
+}
+const quitButton = `<button class="link" id="quit">Quit</button>`;
+function bindQuit() { on("quit", () => { if (confirm("Quit this round?")) setup(); }); }
+
+function card() {
+  const i = G.turn, last = i === S.players - 1;
+  app.innerHTML = `
+  <header><span class="label">${i+1} of ${S.players}</span>${quitButton}</header>
+  <div class="card" id="card" role="button" tabindex="0" style="background:${COLOURS[i % COLOURS.length]}"></div>
+  <div class="foot"><button class="big" id="next" hidden>${last?"Start game":"Hide and pass on"}</button></div>
+  <div class="spacer"></div>`;
+  bindQuit();
+  const el = document.getElementById("card"), next = document.getElementById("next");
+  let held = false, seen = false;
+  const cover = () => el.innerHTML = `<div class="name">${esc(nameOf(i))}</div>
+    <p>${seen ? "Hold again to re-read" : "Make sure only you can see the screen"}</p>
+    <div class="cue">👆 Hold to reveal</div>`;
+  const secret = () => G.imposters.has(i)
+    ? `<div class="word">You're the imposter</div>${S.hints ? `<div class="hint">Hint: ${esc(G.hint)}</div>` : ""}`
+    : `<div class="word">${esc(G.word)}</div>`;
+  const show = () => {
+    if (held) return; held = true;
+    el.innerHTML = `<div class="name">${esc(nameOf(i))}</div><div class="secret">${secret()}</div><div class="cue">Let go to hide</div>`;
+    next.hidden = true;
+  };
+  const hide = () => {
+    if (!held) return; held = false; seen = true; cover(); next.hidden = false;
+  };
+  el.onpointerdown = e => { try { el.setPointerCapture(e.pointerId); } catch {} show(); };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = el.onblur = hide;
+  el.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); show(); } };
+  el.onkeyup = hide;
+  el.oncontextmenu = e => e.preventDefault();
+  G.hide = hide;
+  next.onclick = () => { if (last) play(); else { G.turn++; card(); } };
+  cover();
+}
+
+function play() {
+  G.hide = null;
+  app.innerHTML = `
+  <header><h1>Blend <span>In</span></h1>${quitButton}</header>
+  <div class="spacer"></div>
+  <h2><span class="hl">${esc(nameOf(G.starter))}</span> starts</h2>
+  <p class="center">Take turns saying one word about the secret word.<br>Then vote on who's faking it.</p>
+  <p class="center">${S.imposters} imposter${S.imposters>1?"s":""} among you</p>
+  <div class="spacer"></div>
+  <button class="big" id="reveal">Reveal the answer</button>`;
+  bindQuit();
+  on("reveal", result);
+}
+
+function result() {
+  const who = [...G.imposters].sort((a,b) => a-b).map(nameOf);
+  app.innerHTML = `
+  <header><h1>Blend <span>In</span></h1></header>
+  <div class="spacer"></div>
+  <p class="center">The imposter${who.length>1?"s were":" was"}</p>
+  <h2 class="hl">${who.map(esc).join("<br>")}</h2>
+  <p class="center">The word was</p>
+  <h2>${esc(G.word)}</h2>
+  <p class="center">${esc(G.cat)}</p>
+  <div class="spacer"></div>
+  <button class="big" id="again">Play again</button>
+  <button class="big alt" id="change">Change settings</button>`;
+  on("again", deal);
+  on("change", setup);
+}
+
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && G.hide) G.hide(); });
+setup();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+</script>
+</body>
+</html>
