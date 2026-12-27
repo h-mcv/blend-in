@@ -1,6 +1,6 @@
 // Network first, so updates show up when online; cache is the offline fallback.
-const CACHE = "blendin-v1";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
+const CACHE = "blendin-v2";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.png", "./icon.svg", "./icon-192.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

@@ -8,17 +8,20 @@
 <meta name="apple-mobile-web-app-title" content="Blend In">
 <meta name="theme-color" content="#14213d">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <style>
 :root{--bg:#14213d;--panel:#1f2f52;--text:#fdf6e3;--muted:#aab4cc;--accent:#ff7a59;--line:#34466e}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+html,body{overflow-x:hidden;background:var(--bg);color:var(--text);font-family:ui-rounded,-apple-system,system-ui,sans-serif}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input[type=text]{-webkit-user-select:text;user-select:text}
 main{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px)}
 header{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:14px}
-h1{font-size:30px;letter-spacing:-.5px}h1 span{color:var(--accent)}
+h1{font-size:30px;letter-spacing:-.5px;display:flex;align-items:center;gap:.3em}
+h1 img{width:38px;height:38px;border-radius:10px}
+h1 span{margin-left:-.05em}h1 span{color:var(--accent)}
 h2{font-size:28px;text-align:center;line-height:1.2}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 .panel{background:var(--panel);border-radius:18px;padding:14px 16px;margin-bottom:12px}
@@ -29,7 +32,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .stepper button:disabled{opacity:.3}
 .stepper b{min-width:34px;text-align:center;font-size:22px}
 .switch{width:58px;height:34px;border-radius:17px;background:var(--line);position:relative}
-.switch::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.switch::after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .25s cubic-bezier(.34,1.56,.64,1)}
 .switch[aria-checked=true]{background:var(--accent)}.switch[aria-checked=true]::after{left:27px}
 .link{background:none;color:var(--muted);text-decoration:underline;padding:10px;font-size:15px}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -39,8 +42,16 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 .chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .big{width:100%;min-height:60px;border-radius:18px;background:var(--accent);color:#1b0d08;font-weight:800;font-size:19px;margin-top:10px}
 .big.alt{background:var(--panel);color:var(--text)}
-.card{flex:1;min-height:380px;max-height:540px;border-radius:26px;color:#14213d;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;text-align:center;padding:24px;touch-action:none;cursor:pointer}
+.card{flex:1;min-height:380px;max-height:540px;display:flex;color:#14213d;text-align:center;
+  perspective:1200px;touch-action:none;cursor:pointer;transition:scale .15s}
+.card:active{scale:.98}
+.flip{flex:1;display:grid;pointer-events:none;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,.1,.2,1.15)}
+.face{grid-area:1/1;min-width:0;border-radius:26px;background:var(--card);display:flex;flex-direction:column;
+  justify-content:center;align-items:center;padding:24px;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  box-shadow:inset 0 0 0 8px rgba(255,255,255,.35),0 12px 28px rgba(0,0,0,.25)}
+.back{transform:rotateY(180deg)}
+.card.flipped .flip{transform:rotateY(180deg)}
+.card.instant .flip{transition:none}
 .card .name{font-size:38px;font-weight:900;margin-bottom:28px;overflow-wrap:anywhere}
 .card .secret{background:#fff;border-radius:18px;padding:22px 16px;width:100%;min-height:150px;display:flex;flex-direction:column;justify-content:center}
 .card .word{font-size:34px;font-weight:900;overflow-wrap:anywhere}
@@ -49,6 +60,25 @@ input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 .spacer{flex:1}.foot{min-height:78px}
 .center{text-align:center;color:var(--muted);margin-top:12px}
 .hl{color:var(--accent)}
+.answer{text-align:center;background:var(--text);color:var(--bg);border-radius:22px;padding:22px 16px;margin-top:10px;overflow-wrap:anywhere}
+.answer h2{font-size:34px}
+
+/* ===== MOTION ===== */
+button{transition:transform .12s,background-color .2s,color .2s,border-color .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.94)}
+.enter>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 60ms)}
+.deal .card{animation:deal .55s cubic-bezier(.2,.8,.2,1) backwards}
+.pass .card{animation:pass .4s cubic-bezier(.2,.8,.2,1) backwards}
+.pop{animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+.enter .starter{display:inline-block;animation:pop .6s .25s cubic-bezier(.34,1.56,.64,1) backwards}
+.enter .answer{animation:turn .7s .45s cubic-bezier(.3,.7,.3,1.2) backwards}
+#next:not([hidden]){animation:rise .3s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes deal{from{opacity:0;transform:translateY(70vh) rotate(-18deg)}}
+@keyframes pass{from{opacity:0;transform:translateX(100%) rotate(8deg)}}
+@keyframes pop{from{transform:scale(.6)}}
+@keyframes turn{from{opacity:0;transform:perspective(900px) rotateY(-90deg)}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -96,53 +126,81 @@ function rand(n) {                       // unbiased 0..n-1
   return a[0] % n;
 }
 function on(id, fn) { document.getElementById(id).onclick = fn; }
+function render(anim, html) {             // swap screens and replay the entrance animation
+  app.className = ""; app.innerHTML = html;
+  [...app.children].forEach((el, i) => el.style.setProperty("--i", i));
+  void app.offsetWidth; app.className = anim; scrollTo(0, 0);
+}
+function pop(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+const logo = `<h1><img src="./icon.svg" alt="">Blend <span>In</span></h1>`;
 
 /* ===== SETUP SCREEN ===== */
 function setup() {
   G = null;
-  S.imposters = Math.min(Math.max(1, S.imposters), maxImposters(S.players));
-  save("blendin.settings", S);
-  const stepper = (id, val, lo, hi) => `<div class="stepper">
-    <button id="${id}-" aria-label="Fewer ${id}" ${val<=lo?"disabled":""}>−</button><b>${val}</b>
-    <button id="${id}+" aria-label="More ${id}" ${val>=hi?"disabled":""}>+</button></div>`;
-  const allOn = S.cats.length === Object.keys(BANK).length;
-  app.innerHTML = `
-  <header><h1>Blend <span>In</span></h1></header>
+  const cats = Object.keys(BANK);
+  const stepper = id => `<div class="stepper">
+    <button id="${id}-" aria-label="Fewer ${id}">−</button><b id="${id}"></b>
+    <button id="${id}+" aria-label="More ${id}">+</button></div>`;
+  render("enter", `
+  <header>${logo}</header>
   <section class="panel">
-    <div class="row"><span class="label">Players</span>${stepper("players", S.players, MIN_P, MAX_P)}</div>
-    <div class="row" style="margin-top:8px"><span class="label">Imposters</span>${stepper("imposters", S.imposters, 1, maxImposters(S.players))}</div>
+    <div class="row"><span class="label">Players</span>${stepper("players")}</div>
+    <div class="row" style="margin-top:8px"><span class="label">Imposters</span>${stepper("imposters")}</div>
     <div class="row" style="margin-top:8px"><span class="label">Imposter hints</span>
-      <button class="switch" id="hints" role="switch" aria-label="Imposter hints" aria-checked="${S.hints}"></button></div>
+      <button class="switch" id="hints" role="switch" aria-label="Imposter hints"></button></div>
   </section>
   <section class="panel">
-    <div class="row"><span class="label">Names (optional)</span><button class="link" id="toggleNames">${showNames?"Hide":"Edit"}</button></div>
-    ${showNames ? `<div class="names">${Array.from({length:S.players},(_,i)=>
-      `<input type="text" maxlength="16" data-i="${i}" placeholder="Player ${i+1}" value="${esc(S.names[i]||"")}" autocomplete="off">`).join("")}</div>` : ""}
+    <div class="row"><span class="label">Names (optional)</span><button class="link" id="toggleNames"></button></div>
+    <div class="names" id="names"></div>
   </section>
   <section class="panel">
-    <div class="row"><span class="label">Categories</span><button class="link" id="all">${allOn?"Clear all":"Select all"}</button></div>
-    <div class="chips">${Object.keys(BANK).map(c=>
-      `<button class="chip" data-c="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
+    <div class="row"><span class="label">Categories</span><button class="link" id="all"></button></div>
+    <div class="chips">${cats.map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
   </section>
-  <button class="big" id="deal" ${S.cats.length?"":"disabled style='opacity:.4'"}>${S.cats.length?"Deal the cards":"Pick a category"}</button>`;
+  <button class="big" id="deal"></button>`);
 
-  const redraw = () => { const y = scrollY; setup(); scrollTo(0, y); };
-  on("players-", () => { S.players--; redraw(); });
-  on("players+", () => { S.players++; redraw(); });
-  on("imposters-", () => { S.imposters--; redraw(); });
-  on("imposters+", () => { S.imposters++; redraw(); });
-  on("hints", () => { S.hints = !S.hints; redraw(); });
-  on("toggleNames", () => { showNames = !showNames; redraw(); });
-  on("all", () => { S.cats = allOn ? [] : Object.keys(BANK); redraw(); });
+  const $ = id => document.getElementById(id);
+  const names = $("names");
+  function update() {
+    S.imposters = Math.min(Math.max(1, S.imposters), maxImposters(S.players));
+    save("blendin.settings", S);
+    for (const [id, lo, hi] of [["players", MIN_P, MAX_P], ["imposters", 1, maxImposters(S.players)]]) {
+      const out = $(id), val = String(S[id]);
+      if (out.textContent && out.textContent !== val) pop(out);
+      out.textContent = val;
+      $(id + "-").disabled = S[id] <= lo; $(id + "+").disabled = S[id] >= hi;
+    }
+    $("hints").setAttribute("aria-checked", S.hints);
+    $("toggleNames").textContent = showNames ? "Hide" : "Edit";
+    const want = showNames ? S.players : 0;           // add or remove only the boxes that changed
+    while (names.children.length > want) names.lastChild.remove();
+    for (let i = names.children.length; i < want; i++) {
+      const inp = document.createElement("input");
+      Object.assign(inp, {type:"text", maxLength:16, placeholder:"Player " + (i + 1), value:S.names[i] || "", autocomplete:"off", className:"pop"});
+      inp.oninput = () => { S.names[i] = inp.value; save("blendin.settings", S); };
+      names.append(inp);
+    }
+    $("all").textContent = S.cats.length === cats.length ? "Clear all" : "Select all";
+    app.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", S.cats.includes(b.dataset.c)));
+    const deal = $("deal");
+    deal.disabled = !S.cats.length; deal.style.opacity = S.cats.length ? "" : ".4";
+    deal.textContent = S.cats.length ? "Deal the cards" : "Pick a category";
+  }
+
+  on("players-", () => { S.players--; update(); });
+  on("players+", () => { S.players++; update(); });
+  on("imposters-", () => { S.imposters--; update(); });
+  on("imposters+", () => { S.imposters++; update(); });
+  on("hints", () => { S.hints = !S.hints; update(); });
+  on("toggleNames", () => { showNames = !showNames; update(); });
+  on("all", () => { S.cats = S.cats.length === cats.length ? [] : [...cats]; update(); });
   app.querySelectorAll(".chip").forEach(b => b.onclick = () => {
     const c = b.dataset.c;
     S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c];
-    redraw();
-  });
-  app.querySelectorAll("input").forEach(inp => inp.oninput = () => {
-    S.names[+inp.dataset.i] = inp.value; save("blendin.settings", S);
+    pop(b); update();
   });
   on("deal", deal);
+  update();
 }
 
 /* ===== GAME ===== */
@@ -173,15 +231,17 @@ function bindQuit() { on("quit", () => { if (confirm("Quit this round?")) setup(
 
 function card() {
   const i = G.turn, last = i === S.players - 1;
-  app.innerHTML = `
+  render(i ? "pass" : "deal", `
   <header><span class="label">${i+1} of ${S.players}</span>${quitButton}</header>
-  <div class="card" id="card" role="button" tabindex="0" style="background:${COLOURS[i % COLOURS.length]}"></div>
+  <div class="card" id="card" role="button" tabindex="0" style="--card:${COLOURS[i % COLOURS.length]}">
+    <div class="flip"><div class="face front" id="front"></div><div class="face back" id="back"></div></div></div>
   <div class="foot"><button class="big" id="next" hidden>${last?"Start game":"Hide and pass on"}</button></div>
-  <div class="spacer"></div>`;
+  <div class="spacer"></div>`);
   bindQuit();
   const el = document.getElementById("card"), next = document.getElementById("next");
-  let held = false, seen = false;
-  const cover = () => el.innerHTML = `<div class="name">${esc(nameOf(i))}</div>
+  const front = document.getElementById("front"), back = document.getElementById("back");
+  let held = false, seen = false, wipe;
+  const cover = () => front.innerHTML = `<div class="name">${esc(nameOf(i))}</div>
     <p>${seen ? "Hold again to re-read" : "Make sure only you can see the screen"}</p>
     <div class="cue">👆 Hold to reveal</div>`;
   const secret = () => G.imposters.has(i)
@@ -189,49 +249,52 @@ function card() {
     : `<div class="word">${esc(G.word)}</div>`;
   const show = () => {
     if (held) return; held = true;
-    el.innerHTML = `<div class="name">${esc(nameOf(i))}</div><div class="secret">${secret()}</div><div class="cue">Let go to hide</div>`;
+    clearTimeout(wipe);
+    back.innerHTML = `<div class="name">${esc(nameOf(i))}</div><div class="secret">${secret()}</div><div class="cue">Let go to hide</div>`;
+    el.classList.remove("instant"); el.classList.add("flipped");
     next.hidden = true;
   };
   const hide = () => {
-    if (!held) return; held = false; seen = true; cover(); next.hidden = false;
+    if (!held) return; held = false; seen = true; cover();
+    el.classList.remove("flipped"); next.hidden = false;
+    wipe = setTimeout(() => back.innerHTML = "", 500);   // don't leave the word in the page
   };
   el.onpointerdown = e => { try { el.setPointerCapture(e.pointerId); } catch {} show(); };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = el.onblur = hide;
   el.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); show(); } };
   el.onkeyup = hide;
   el.oncontextmenu = e => e.preventDefault();
-  G.hide = hide;
+  // Leaving the app must cover the word at once, with no flip for a screenshot to catch.
+  G.hide = () => { el.classList.add("instant"); hide(); clearTimeout(wipe); back.innerHTML = ""; };
   next.onclick = () => { if (last) play(); else { G.turn++; card(); } };
   cover();
 }
 
 function play() {
   G.hide = null;
-  app.innerHTML = `
-  <header><h1>Blend <span>In</span></h1>${quitButton}</header>
+  render("enter", `
+  <header>${logo}${quitButton}</header>
   <div class="spacer"></div>
-  <h2><span class="hl">${esc(nameOf(G.starter))}</span> starts</h2>
+  <h2><span class="hl starter">${esc(nameOf(G.starter))}</span> starts</h2>
   <p class="center">Take turns saying one word about the secret word.<br>Then vote on who's faking it.</p>
   <p class="center">${S.imposters} imposter${S.imposters>1?"s":""} among you</p>
   <div class="spacer"></div>
-  <button class="big" id="reveal">Reveal the answer</button>`;
+  <button class="big" id="reveal">Reveal the answer</button>`);
   bindQuit();
   on("reveal", result);
 }
 
 function result() {
   const who = [...G.imposters].sort((a,b) => a-b).map(nameOf);
-  app.innerHTML = `
-  <header><h1>Blend <span>In</span></h1></header>
+  render("enter", `
+  <header>${logo}</header>
   <div class="spacer"></div>
   <p class="center">The imposter${who.length>1?"s were":" was"}</p>
   <h2 class="hl">${who.map(esc).join("<br>")}</h2>
-  <p class="center">The word was</p>
-  <h2>${esc(G.word)}</h2>
-  <p class="center">${esc(G.cat)}</p>
+  <div class="answer"><p>The word was</p><h2>${esc(G.word)}</h2><p>${esc(G.cat)}</p></div>
   <div class="spacer"></div>
   <button class="big" id="again">Play again</button>
-  <button class="big alt" id="change">Change settings</button>`;
+  <button class="big alt" id="change">Change settings</button>`);
   on("again", deal);
   on("change", setup);
 }
