@@ -113,6 +113,7 @@ S.players = Math.min(MAX_P, Math.max(MIN_P, S.players|0));
 S.cats = S.cats.filter(c => c in BANK);
 if (!S.cats.length) S.cats = Object.keys(BANK);
 let used = load("blendin.used", []);
+let last = load("blendin.last", {imposters:[], starter:-1});   // last round's picks, by seat
 let G = null;          // current game
 let showNames = S.names.some(Boolean);
 
@@ -124,6 +125,11 @@ function rand(n) {                       // unbiased 0..n-1
   const a = new Uint32Array(1), lim = 4294967296 - (4294967296 % n);
   do crypto.getRandomValues(a); while (a[0] >= lim);
   return a[0] % n;
+}
+function pickSeat(seats, recent) {       // index into seats; a recent pick is 1/4 as likely
+  const weights = seats.map(s => recent.includes(s) ? 1 : 4);
+  let r = rand(weights.reduce((a, b) => a + b, 0));
+  return weights.findIndex(w => (r -= w) < 0);
 }
 function on(id, fn) { document.getElementById(id).onclick = fn; }
 function render(anim, html) {             // swap screens and replay the entrance animation
@@ -222,8 +228,10 @@ function deal() {
   if (!S.cats.length) return;
   const seats = [...Array(S.players).keys()];
   const imposters = new Set();
-  while (imposters.size < S.imposters) imposters.add(seats.splice(rand(seats.length), 1)[0]);
-  G = {...pickWord(), imposters, turn:0, starter:rand(S.players)};
+  while (imposters.size < S.imposters) imposters.add(seats.splice(pickSeat(seats, last.imposters), 1)[0]);
+  const starter = pickSeat([...Array(S.players).keys()], [last.starter]);
+  last = {imposters:[...imposters], starter}; save("blendin.last", last);
+  G = {...pickWord(), imposters, turn:0, starter};
   card();
 }
 const quitButton = `<button class="link" id="quit">Quit</button>`;
